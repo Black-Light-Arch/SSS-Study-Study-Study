@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SSS — Study, Study and Study</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07080d;--surf:#0d0f18;--surf2:#12151f;--surf3:#181c28;
+  --border:#1e2235;--border2:#2a2e45;
+  --purple:#7c6fff;--purple2:#a594ff;--purple3:#4a40b0;
+  --teal:#2dd4bf;--teal2:#5eead4;
+  --amber:#fbbf24;--amberD:#78350f;
+  --green:#34d399;--red:#f87171;--pink:#f472b6;
+  --text:#e8e6f0;--muted:#8a869e;--dim:#4a4660;
+}
+body{background:var(--bg);color:var(--text);font-family:'Georgia',serif;min-height:100vh;overflow-x:hidden;}
+.app{min-height:100vh;background:
+  radial-gradient(ellipse at 10% 20%,rgba(124,111,255,.06) 0,transparent 45%),
+  radial-gradient(ellipse at 90% 80%,rgba(45,212,191,.04) 0,transparent 40%),
+  var(--bg);}
+
+/* ── Header ── */
+header{display:flex;align-items:center;gap:1rem;padding:1rem 1.75rem;border-bottom:1px solid var(--border);background:rgba(7,8,13,.97);position:sticky;top:0;z-index:99;backdrop-filter:blur(14px);}
+.logo-wrap{display:flex;align-items:center;gap:.75rem;}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--purple3),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:-.02em;font-family:monospace;}
+.logo-text .name{font-family:monospace;font-size:1rem;font-weight:700;letter-spacing:.18em;color:var(--purple2);}
+.logo-text .full{font-family:monospace;font-size:.48rem;color:var(--dim);letter-spacing:.25em;text-transform:uppercase;margin-top:1px;}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+.model-pill{display:flex;align-items:center;gap:.5rem;background:var(--surf2);border:1px solid var(--border2);border-radius:6px;padding:.38rem .8rem;}
+.mdot{width:7px;height:7px;border-radius:50%;background:#2a2840;flex-shrink:0;transition:all .3s;}
+.mdot.on{background:var(--green);box-shadow:0 0 7px rgba(52,211,153,.45);}
+.mdot.warn{background:var(--amber);}
+#model-sel{background:transparent;border:none;color:var(--muted);font-family:monospace;font-size:.62rem;outline:none;cursor:pointer;max-width:170px;}
+#model-sel option{background:#111;color:var(--text);}
+.inet-badge{font-family:monospace;font-size:.55rem;padding:.28rem .6rem;border-radius:4px;border:1px solid;letter-spacing:.08em;}
+.inet-badge.on{border-color:#1a4a3a;background:rgba(52,211,153,.07);color:var(--green);}
+.inet-badge.off{border-color:#3a1a1a;background:rgba(248,113,113,.07);color:var(--red);}
+.step-bar{display:flex;align-items:center;gap:.25rem;}
+.step{width:20px;height:3px;border-radius:2px;background:var(--border);transition:all .3s;}
+.step.done{background:var(--purple3);}
+.step.active{background:var(--purple);box-shadow:0 0 8px rgba(124,111,255,.5);}
+
+/* ── Main ── */
+main{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+.screen{animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── Typography ── */
+.sec-title{font-family:monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+.big-title{font-size:2.6rem;font-weight:700;line-height:.95;margin-bottom:.5rem;}
+.sub{font-style:italic;font-size:1.1rem;color:var(--muted);}
+.label{font-family:monospace;font-size:.56rem;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.5rem;}
+
+/* ── Inputs ── */
+input[type=text],input[type=email],textarea{
+  width:100%;background:var(--surf2);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:'Georgia',serif;font-size:1rem;line-height:1.6;
+  padding:.75rem 1rem;outline:none;transition:border-color .2s;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--purple);}
+textarea{resize:vertical;min-height:120px;}
+input[type=file]{display:none;}
+
+/* ── Cards ── */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.5rem;}
+.card-sm{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;}
+
+/* ── Option cards (clickable) ── */
+.opt-card{background:var(--surf);border:1.5px solid var(--border);border-radius:12px;padding:1.4rem;cursor:pointer;transition:all .25s;text-align:left;width:100%;}
+.opt-card:hover{border-color:var(--border2);background:var(--surf2);}
+.opt-card.sel{border-color:var(--purple);background:rgba(124,111,255,.07);}
+.opt-card.sel .oc-num{color:var(--purple);}
+.oc-num{font-family:monospace;font-size:1.4rem;font-weight:700;color:var(--dim);margin-bottom:.5rem;transition:color .2s;}
+.oc-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.3rem;}
+.oc-sub{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.oc-badge{display:inline-block;font-family:monospace;font-size:.5rem;padding:.2rem .5rem;border-radius:3px;margin-top:.6rem;letter-spacing:.08em;text-transform:uppercase;}
+.oc-badge.needs-inet{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:var(--amber);}
+.oc-badge.offline{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);color:var(--green);}
+
+/* ── Buttons ── */
+.btn{font-family:monospace;font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;padding:.72rem 1.6rem;border-radius:7px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.45rem;}
+.btn-p{background:var(--purple);color:#fff;font-weight:700;}
+.btn-p:hover{background:var(--purple2);transform:translateY(-1px);}
+.btn-p:active{transform:none;}
+.btn-p:disabled{background:#2a2840;color:var(--dim);cursor:not-allowed;transform:none;}
+.btn-g{background:transparent;color:var(--muted);border:1px solid var(--border2);}
+.btn-g:hover{border-color:var(--border2);color:var(--text);background:var(--surf2);}
+.btn-t{background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.2);}
+.btn-t:hover{background:rgba(45,212,191,.18);}
+.btn-row{display:flex;justify-content:center;gap:.75rem;margin-top:1.75rem;flex-wrap:wrap;}
+
+/* ── Tags ── */
+.tag-wrap{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;}
+.tag{display:flex;align-items:center;gap:.35rem;background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.25);border-radius:20px;padding:.3rem .75rem;font-size:.82rem;color:var(--purple2);}
+.tag button{background:none;border:none;color:rgba(124,111,255,.5);cursor:pointer;font-size:.75rem;padding:0;line-height:1;}
+.tag button:hover{color:var(--red);}
+.tag-input-row{display:flex;gap:.5rem;margin-top:.5rem;}
+.tag-input-row input{flex:1;}
+.btn-add{background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.25);border-radius:7px;color:var(--purple2);font-family:monospace;font-size:.6rem;padding:.5rem .9rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-add:hover{background:rgba(124,111,255,.22);}
+
+/* ── Warning / info ── */
+.warn-box{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:.85rem 1.1rem;font-size:.9rem;color:#c8960a;margin-bottom:1rem;line-height:1.6;}
+.info-box{background:rgba(124,111,255,.07);border:1px solid rgba(124,111,255,.2);border-radius:8px;padding:.85rem 1.1rem;font-size:.9rem;color:var(--purple2);margin-bottom:1rem;line-height:1.6;}
+.err-box{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.85rem 1.1rem;font-size:.9rem;color:var(--red);margin-bottom:1rem;}
+
+/* ── File upload zone ── */
+.drop-zone{border:1.5px dashed var(--border2);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all .25s;background:var(--surf2);}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--purple);background:rgba(124,111,255,.05);}
+.drop-txt{font-size:.9rem;color:var(--muted);margin-top:.5rem;}
+.file-chip{display:flex;align-items:center;gap:.6rem;background:var(--surf3);border:1px solid var(--border2);border-radius:7px;padding:.55rem .9rem;margin-top:.6rem;}
+.fc-name{font-family:monospace;font-size:.65rem;color:var(--purple2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fc-rm{background:none;border:none;color:var(--dim);cursor:pointer;font-size:.8rem;transition:color .2s;}
+.fc-rm:hover{color:var(--red);}
+
+/* ── Loading ── */
+.load-screen{text-align:center;padding:5rem 2rem;}
+.orbit{width:80px;height:80px;margin:0 auto 2rem;position:relative;}
+.orbit-ring{width:80px;height:80px;border-radius:50%;border:2px solid var(--border);border-top:2px solid var(--purple);animation:spin 1s linear infinite;position:absolute;}
+.orbit-ring2{width:55px;height:55px;border-radius:50%;border:1.5px solid var(--border);border-bottom:1.5px solid var(--teal);animation:spin 1.5s linear infinite reverse;position:absolute;top:12px;left:12px;}
+.orbit-dot{width:10px;height:10px;border-radius:50%;background:var(--purple);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-stage{font-family:monospace;font-size:.65rem;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem;}
+.load-detail{font-style:italic;font-size:1.05rem;color:var(--muted);}
+.load-steps{margin-top:1.5rem;display:flex;flex-direction:column;gap:.4rem;}
+.load-step{font-family:monospace;font-size:.6rem;letter-spacing:.08em;color:var(--dim);transition:color .3s;}
+.load-step.done-s{color:var(--green);}
+.load-step.doing{color:var(--purple2);}
+
+/* ── NOTES OUTPUT ── */
+.notes-wrap{display:flex;flex-direction:column;gap:1.5rem;}
+.note-section{background:var(--surf);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.note-head{display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:var(--surf2);border-bottom:1px solid var(--border);cursor:pointer;}
+.nh-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.nh-title{font-size:1.1rem;font-weight:700;color:var(--text);flex:1;}
+.nh-chevron{color:var(--dim);font-size:.8rem;transition:transform .3s;}
+.nh-chevron.open{transform:rotate(90deg);}
+.note-body{padding:1.25rem;display:none;}
+.note-body.open{display:block;}
+.note-points{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem;}
+.note-pt{display:flex;gap:.7rem;align-items:flex-start;}
+.pt-bullet{width:5px;height:5px;border-radius:50%;background:var(--purple);flex-shrink:0;margin-top:.55rem;}
+.pt-text{font-size:.98rem;color:#c8c4dc;line-height:1.65;}
+.pt-text strong{color:var(--text);font-weight:700;}
+.memory-box{background:rgba(124,111,255,.07);border:1px solid rgba(124,111,255,.18);border-radius:8px;padding:.85rem 1rem;margin-bottom:1rem;}
+.mb-label{font-family:monospace;font-size:.52rem;color:var(--purple3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.35rem;}
+.mb-text{font-style:italic;font-size:.95rem;color:var(--purple2);line-height:1.55;}
+.tip-strip{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.15);border-left:3px solid var(--teal);border-radius:0 7px 7px 0;padding:.65rem .9rem;margin-bottom:.8rem;}
+.ts-label{font-family:monospace;font-size:.5rem;color:var(--teal2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.2rem;}
+.ts-text{font-size:.9rem;color:#6ecfc7;line-height:1.5;}
+.exam-trap{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.18);border-left:3px solid var(--red);border-radius:0 7px 7px 0;padding:.65rem .9rem;margin-bottom:.8rem;}
+.et-label{font-family:monospace;font-size:.5rem;color:var(--red);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.2rem;}
+.et-text{font-size:.9rem;color:#f8aaaa;line-height:1.5;}
+.src-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:monospace;font-size:.52rem;color:var(--dim);letter-spacing:.06em;margin-top:.75rem;padding:.25rem .6rem;background:var(--surf3);border:1px solid var(--border);border-radius:4px;}
+
+/* ── QUIZ ── */
+.quiz-hdr{display:flex;align-items:center;gap:.9rem;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.q-count{font-family:monospace;font-size:1.2rem;font-weight:700;color:var(--purple2);}
+.prog{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple3),var(--purple2));transition:width .4s;border-radius:2px;}
+.q-badge{font-family:monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;padding:.22rem .55rem;border-radius:3px;background:rgba(124,111,255,.08);border:1px solid var(--border2);color:var(--purple3);}
+.qcard{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1.7rem;margin-bottom:1.25rem;position:relative;overflow:hidden;}
+.qcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--purple),var(--purple3));}
+.q-num-lbl{font-family:monospace;font-size:.54rem;color:var(--dim);letter-spacing:.1em;margin-bottom:.55rem;}
+.q-text{font-size:1.2rem;line-height:1.65;color:var(--text);margin-bottom:1.35rem;}
+.opts{display:flex;flex-direction:column;gap:.5rem;}
+.opt{display:flex;align-items:flex-start;gap:.7rem;padding:.8rem 1rem;border:1px solid var(--border2);border-radius:8px;cursor:pointer;transition:all .2s;background:transparent;text-align:left;width:100%;}
+.opt:hover:not(:disabled){border-color:var(--border2);background:rgba(124,111,255,.04);}
+.opt.sel{border-color:var(--purple);background:rgba(124,111,255,.07);}
+.opt.correct{border-color:var(--green);background:rgba(52,211,153,.06);}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.06);}
+.opt-k{font-family:monospace;font-size:.58rem;color:var(--dim);width:1rem;flex-shrink:0;padding-top:.12rem;}
+.opt.sel .opt-k{color:var(--purple);}
+.opt.correct .opt-k{color:var(--green);}
+.opt.wrong .opt-k{color:var(--red);}
+.opt-t{font-size:.98rem;color:#c8c4dc;line-height:1.5;}
+.short-ans{width:100%;background:var(--surf2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:'Georgia',serif;font-size:.98rem;line-height:1.6;padding:.85rem 1rem;outline:none;resize:vertical;min-height:90px;transition:border-color .2s;}
+.short-ans:focus{border-color:var(--purple);}
+.fb{margin-top:.85rem;padding:1.05rem;border-radius:8px;border:1px solid;animation:fadeUp .3s ease;}
+.fb.correct{border-color:#0a4a35;background:rgba(10,74,53,.14);}
+.fb.wrong{border-color:#4a1515;background:rgba(74,21,21,.1);}
+.fb.partial{border-color:var(--purple3);background:rgba(74,64,176,.1);}
+.fb-lbl{font-family:monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem;display:flex;justify-content:space-between;}
+.fb.correct .fb-lbl{color:var(--green);}
+.fb.wrong .fb-lbl{color:var(--red);}
+.fb.partial .fb-lbl{color:var(--purple2);}
+.fb-text{font-size:.94rem;color:#a09ab8;line-height:1.6;}
+.fb-tip{margin-top:.7rem;padding:.6rem .85rem;background:rgba(124,111,255,.06);border-left:2px solid var(--purple3);border-radius:0 5px 5px 0;}
+.fb-tip-lbl{font-family:monospace;font-size:.48rem;color:var(--purple3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.2rem;}
+.fb-tip-t{font-style:italic;font-size:.88rem;color:var(--purple2);line-height:1.5;}
+.checking{font-family:monospace;font-size:.58rem;color:var(--purple3);letter-spacing:.1em;margin-top:.85rem;animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+
+/* ── Results ── */
+.res-hero{text-align:center;padding:2rem 0 1.5rem;}
+.ring-wrap{width:130px;height:130px;margin:0 auto 1.2rem;position:relative;}
+.ring-wrap svg{width:130px;height:130px;transform:rotate(-90deg);}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-family:monospace;font-weight:700;font-size:2rem;color:var(--purple2);line-height:1;}
+.ring-lbl{font-family:monospace;font-size:.42rem;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;margin-top:.15rem;}
+.grade{font-size:2rem;font-weight:700;letter-spacing:.08em;margin-bottom:.25rem;}
+.grade-msg{font-style:italic;font-size:1rem;color:var(--muted);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin:1.6rem 0;}
+.sc2{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:.85rem;text-align:center;}
+.snum{font-family:monospace;font-weight:700;font-size:1.7rem;line-height:1;margin-bottom:.2rem;}
+.slbl{font-family:monospace;font-size:.5rem;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;}
+.rev-list{display:flex;flex-direction:column;gap:.55rem;margin-top:1.2rem;}
+.rev-item{display:flex;gap:.65rem;align-items:flex-start;padding:.75rem .9rem;background:var(--surf);border:1px solid var(--border);border-radius:8px;}
+.rev-ico{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;margin-top:.1rem;}
+.rev-ico.c{background:rgba(52,211,153,.14);color:var(--green);}
+.rev-ico.w{background:rgba(248,113,113,.14);color:var(--red);}
+.rev-ico.p{background:rgba(124,111,255,.14);color:var(--purple2);}
+.rev-q{font-size:.88rem;color:#7a7690;margin-bottom:.18rem;line-height:1.4;}
+.rev-tip{font-style:italic;font-size:.78rem;color:var(--dim);}
+.rev-sc{font-family:monospace;font-size:.58rem;color:var(--dim);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── Settings Panel ── */
+.settings-panel{position:sticky;top:61px;z-index:98;background:rgba(10,11,19,.98);border-bottom:1px solid var(--border);backdrop-filter:blur(14px);overflow:hidden;max-height:0;transition:max-height .25s ease,padding .25s ease;padding:0 1.75rem;}
+.settings-panel.open{max-height:120px;padding:.85rem 1.75rem;}
+.settings-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.ai-mode-toggle{display:flex;gap:.3rem;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:.2rem;flex-shrink:0;}
+.ai-mt-btn{font-family:monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;padding:.38rem .9rem;border-radius:6px;border:none;cursor:pointer;color:var(--muted);background:transparent;transition:all .2s;}
+.ai-mt-btn.active{background:var(--purple3);color:#fff;}
+.api-fields{display:flex;gap:.55rem;align-items:center;flex:1;flex-wrap:wrap;}
+.api-fields select,.api-fields input[type=text],.api-fields input[type=password]{background:var(--surf2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:monospace;font-size:.6rem;padding:.36rem .65rem;outline:none;height:30px;transition:border-color .2s;}
+.api-fields select:focus,.api-fields input:focus{border-color:var(--purple);}
+.api-fields input[type=text],.api-fields input[type=password]{min-width:0;}
+.api-key-wrap{flex:1;min-width:140px;max-width:280px;position:relative;}
+.api-key-wrap input{width:100%;padding-right:2rem;}
+.api-key-eye{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;padding:0;line-height:1;}
+.api-badge{font-family:monospace;font-size:.5rem;padding:.2rem .55rem;border-radius:4px;border:1px solid;white-space:nowrap;letter-spacing:.06em;}
+.api-badge.ok{border-color:#1a4a3a;background:rgba(52,211,153,.07);color:var(--green);}
+.api-badge.err{border-color:#3a1a1a;background:rgba(248,113,113,.07);color:var(--red);}
+.api-badge.idle{border-color:var(--border);color:var(--dim);}
+.api-badge.testing{border-color:var(--border2);color:var(--amber);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.gear-btn{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;padding:.38rem .5rem;font-size:.8rem;transition:all .2s;line-height:1;}
+.gear-btn:hover{border-color:var(--border2);color:var(--text);background:var(--surf2);}
+.gear-btn.active{border-color:var(--purple3);color:var(--purple2);background:rgba(124,111,255,.08);}
+.local-fields{display:flex;gap:.55rem;align-items:center;flex:1;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">SSS</div>
+    <div class="logo-text">
+      <div class="name">S·S·S</div>
+      <div class="full">Study, Study and Study</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="inet-badge off" id="inet-badge">◌ Offline</span>
+    <div class="model-pill">
+      <div class="mdot" id="mdot"></div>
+      <select id="model-sel" style="display:none"><option value="">Checking AI...</option></select>
+      <span id="model-label" style="font-family:monospace;font-size:.62rem;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Checking AI...</span>
+    </div>
+    <button class="gear-btn" id="gear-btn" onclick="toggleSettings()" title="AI Settings">⚙</button>
+    <div class="step-bar" id="step-bar">
+      <div class="step active"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+    </div>
+  </div>
+</header>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-inner" id="settings-inner">
+    <!-- filled by renderSettingsPanel() -->
+  </div>
+</div>
+
+<main id="app-main"></main>
+
+</div>
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const S = {
+  step: 0,            // 0-4
+  subject: '',
+  topics: [],
+  mode: '',           // 'ai' | 'notes' | 'both'
+  output: '',         // 'notes' | 'questions' | 'both'
+  userNotes: '',      // pasted or file text
+  fileName: '',
+  model: '',
+  ollamaOk: false,
+  inetOk: false,
+  questions: [],
+  noteSections: [],
+  current: 0,
+  answers: {},
+  feedback: {},
+  results: null,
+  err: '',
+  loadSteps: [],
+  currentLoadStep: -1,
+  // ── AI mode ──────────────────────────────────────────────────────────────
+  aiMode: 'local',         // 'local' | 'api'
+  apiProvider: 'openai',   // 'openai' | 'anthropic' | 'openrouter'
+  apiKey: '',
+  apiModel: 'gpt-4o-mini',
+  apiKeyStatus: 'idle',    // 'idle' | 'testing' | 'ok' | 'err'
+  apiKeyErr: '',
+  showSettings: false,
+};
+
+const isPW = typeof window.pywebview !== 'undefined';
+
+// ─── Bridge ───────────────────────────────────────────────────────────────────
+async function pyCall(fn, ...args) {
+  if (isPW) {
+    const raw = await window.pywebview.api[fn](...args);
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  }
+  // Browser fallback (dev mode)
+  if (fn === 'check_ollama') {
+    try { await fetch('http://localhost:11434/api/tags'); return true; } catch { return false; }
+  }
+  if (fn === 'get_models') {
+    try {
+      const r = await fetch('http://localhost:11434/api/tags');
+      const d = await r.json();
+      return { ok: true, models: (d.models||[]).map(m=>m.name) };
+    } catch(e){ return {ok:false,error:e.message}; }
+  }
+  if (fn === 'generate') {
+    try {
+      const [model,prompt,system] = args;
+      const r = await fetch('http://localhost:11434/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:prompt}],stream:false,options:{temperature:0.7,num_predict:4096}})
+      });
+      const d = await r.json();
+      return {ok:true,text:d?.message?.content||''};
+    } catch(e){ return {ok:false,error:e.message}; }
+  }
+  if (fn === 'generate_api') {
+    const [provider, apiKey, model, prompt, system] = args;
+    try {
+      if (provider === 'google') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const msgs = [];
+        if (system) { msgs.push({role:'user',parts:[{text:system}]}); msgs.push({role:'model',parts:[{text:'Understood.'}]}); }
+        msgs.push({role:'user',parts:[{text:prompt}]});
+        const r = await fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({contents:msgs,generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+        });
+        const d = await r.json();
+        if (!r.ok) return {ok:false,error:d?.error?.message||'API error '+r.status};
+        return {ok:true,text:d.candidates[0].content.parts[0].text};
+      }
+      if (provider === 'openai' || provider === 'openrouter') {
+        const url = provider === 'openai'
+          ? 'https://api.openai.com/v1/chat/completions'
+          : 'https://openrouter.ai/api/v1/chat/completions';
+        const r = await fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+          body:JSON.stringify({model,messages:[{role:'system',content:system||''},{role:'user',content:prompt}],max_tokens:4096,temperature:0.7})
+        });
+        const d = await r.json();
+        if (!r.ok) return {ok:false,error:d?.error?.message||'API error '+r.status};
+        return {ok:true,text:d.choices[0].message.content};
+      }
+      if (provider === 'anthropic') {
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+          body:JSON.stringify({model,max_tokens:4096,system:system||'',messages:[{role:'user',content:prompt}]})
+        });
+        const d = await r.json();
+        if (!r.ok) return {ok:false,error:d?.error?.message||'API error '+r.status};
+        return {ok:true,text:d.content[0].text};
+      }
+      return {ok:false,error:'Unknown provider: '+provider};
+    } catch(e){ return {ok:false,error:e.message}; }
+  }
+  if (fn === 'validate_api_key') {
+    const [provider, apiKey, model] = args;
+    const r = await pyCall('generate_api', provider, apiKey, model, 'Reply with the single word: OK', '');
+    return r.ok ? {ok:true} : {ok:false,error:r.error};
+  }
+  if (fn === 'check_internet') {
+    try { await fetch('https://en.wikipedia.org',{mode:'no-cors'}); return true; } catch { return false; }
+  }
+  if (fn === 'research_topics') {
+    // Full Wikipedia research running directly in the browser
+    try {
+      const topics = JSON.parse(args[0]);
+      const results = [];
+      for (const topic of topics.slice(0, 8)) {
+        try {
+          // Step 1: search
+          const surl = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({
+            action:'query', list:'search', srsearch:topic, format:'json', srlimit:1, origin:'*'
+          });
+          const sr = await fetch(surl);
+          const sd = await sr.json();
+          const items = sd?.query?.search || [];
+          if (!items.length) { results.push({topic,summary:'',url:''}); continue; }
+          const title = items[0].title;
+          // Step 2: extract
+          const eurl = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({
+            action:'query', prop:'extracts', exintro:true, explaintext:true,
+            titles:title, format:'json', origin:'*'
+          });
+          const er = await fetch(eurl);
+          const ed = await er.json();
+          const pages = ed?.query?.pages || {};
+          const page = Object.values(pages)[0];
+          const extract = (page?.extract || '').substring(0, 3000);
+          const url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title);
+          results.push({topic, title, summary:extract, url});
+        } catch { results.push({topic, summary:'Could not fetch.', url:''}); }
+      }
+      return {ok:true, results};
+    } catch(e) { return {ok:false, error:e.message}; }
+  }
+  if (fn === 'decode_text_file') {
+    try {
+      const text = decodeURIComponent(escape(atob(args[0]))).substring(0, 6000);
+      return {ok:true, text};
+    } catch(e) { return {ok:false, error:e.message}; }
+  }
+  return {ok:false, error:'Unknown function'};
+}
+
+// ─── AI Mode Helpers ──────────────────────────────────────────────────────────
+function aiIsReady() {
+  if (S.aiMode === 'local') return S.ollamaOk && !!S.model;
+  if (S.aiMode === 'api')   return !!S.apiKey && !!S.apiModel;
+  return false;
+}
+
+function activeModelLabel() {
+  if (S.aiMode === 'api') {
+    const provLabel = {openai:'OpenAI',anthropic:'Anthropic',openrouter:'OpenRouter',google:'Gemini'}[S.apiProvider] || S.apiProvider;
+    return `${provLabel} · ${S.apiModel || '—'}`;
+  }
+  return S.model || '—';
+}
+
+async function callAI(prompt, system) {
+  if (S.aiMode === 'api') {
+    return pyCall('generate_api', S.apiProvider, S.apiKey, S.apiModel, prompt, system || '');
+  }
+  return pyCall('generate', S.model, prompt, system || '');
+}
+
+// ─── Settings persistence ─────────────────────────────────────────────────────
+function saveSettings() {
+  try {
+    localStorage.setItem('sss_ai_mode', S.aiMode);
+    localStorage.setItem('sss_api_provider', S.apiProvider);
+    localStorage.setItem('sss_api_key', S.apiKey);
+    localStorage.setItem('sss_api_model', S.apiModel);
+  } catch {}
+}
+
+function loadSettings() {
+  try {
+    const m = localStorage.getItem('sss_ai_mode');
+    if (m) S.aiMode = m;
+    const k = localStorage.getItem('sss_api_key');
+    if (k) {
+      S.apiKey = k;
+      // re-detect provider from saved key (in case it wasn't saved correctly)
+      const detected = detectProvider(k);
+      const savedProvider = localStorage.getItem('sss_api_provider');
+      S.apiProvider = savedProvider || detected || 'openai';
+      S.apiKeyStatus = 'ok';
+    } else {
+      const p = localStorage.getItem('sss_api_provider');
+      if (p) S.apiProvider = p;
+    }
+    const mdl = localStorage.getItem('sss_api_model');
+    if (mdl) S.apiModel = mdl;
+    else S.apiModel = DEFAULT_MODELS[S.apiProvider]?.[0] || 'gemini-2.0-flash';
+  } catch {}
+}
+
+// ─── Settings Panel ───────────────────────────────────────────────────────────
+const DEFAULT_MODELS = {
+  openai:    ['gpt-4o-mini','gpt-4o','gpt-4-turbo','gpt-3.5-turbo'],
+  anthropic: ['claude-sonnet-4-20250514','claude-haiku-4-5-20251001','claude-opus-4-20250514'],
+  openrouter:['openai/gpt-4o-mini','anthropic/claude-haiku','google/gemini-flash-1.5','meta-llama/llama-3.3-8b-instruct:free'],
+  google:    ['gemini-2.0-flash','gemini-2.0-flash-lite','gemini-1.5-flash','gemini-1.5-pro','gemini-2.5-pro-preview-05-06'],
+};
+
+function toggleSettings() {
+  S.showSettings = !S.showSettings;
+  const panel = document.getElementById('settings-panel');
+  const gear  = document.getElementById('gear-btn');
+  panel.classList.toggle('open', S.showSettings);
+  gear.classList.toggle('active', S.showSettings);
+  if (S.showSettings) renderSettingsPanel();
+}
+
+function renderSettingsPanel() {
+  const el = document.getElementById('settings-inner');
+  if (!el) return;
+
+  const localActive = S.aiMode === 'local';
+  const apiActive   = S.aiMode === 'api';
+  const providerModels = DEFAULT_MODELS[S.apiProvider] || [];
+
+  // local side
+  const localHtml = localActive ? `
+    <div class="local-fields">
+      <select id="settings-model-sel" onchange="S.model=this.value;updateModelPill();">
+        ${S.localModels ? S.localModels.map(m=>`<option value="${m}" ${m===S.model?'selected':''}>${m}</option>`).join('') : `<option value="${S.model||''}">${S.model||'No models found'}</option>`}
+      </select>
+      <span style="font-family:monospace;font-size:.52rem;color:${S.ollamaOk?'var(--green)':'var(--red)'}">
+        ${S.ollamaOk ? '● Ollama running' : '◌ Ollama offline'}
+      </span>
+      <span style="font-family:monospace;font-size:.5rem;color:var(--dim);">
+        No Ollama? <a href="#" onclick="openSetupGuide()" style="color:var(--purple2);text-decoration:none;">See setup guide</a>
+      </span>
+    </div>` : '';
+
+  // api side
+  const statusBadge = {
+    idle:    '<span class="api-badge idle">— Not tested</span>',
+    testing: '<span class="api-badge testing">▪ Testing…</span>',
+    ok:      '<span class="api-badge ok">✓ Connected</span>',
+    err:     `<span class="api-badge err" title="${S.apiKeyErr}">✗ Error</span>`,
+  }[S.apiKeyStatus] || '';
+
+  const detected = S.apiKey ? detectProvider(S.apiKey) : null;
+  const detectedLabel = {google:'Google Gemini',openai:'OpenAI',anthropic:'Anthropic',openrouter:'OpenRouter'};
+  const detectedBadge = detected
+    ? `<span class="api-badge ok" style="font-size:.52rem;">⚡ ${detectedLabel[detected]}</span>`
+    : (S.apiKey ? `<span class="api-badge err">? Unknown key format</span>` : '');
+
+  const apiHtml = apiActive ? `
+    <div class="api-fields">
+      <div class="api-key-wrap" style="max-width:320px;">
+        <input type="password" id="api-key-inp" placeholder="Paste any API key — provider auto-detected" value="${S.apiKey}"
+          oninput="onApiKeyInput(this.value)"
+          onkeydown="if(event.key==='Enter')testApiKey();">
+        <button class="api-key-eye" onclick="toggleKeyVis()" id="key-eye-btn">👁</button>
+      </div>
+      ${detectedBadge}
+      <select id="api-provider-sel" onchange="onProviderChange(this.value)" style="opacity:.7;" title="Auto-detected from key, or override manually">
+        <option value="google"     ${S.apiProvider==='google'?'selected':''}>Google AI Studio (Gemini)</option>
+        <option value="openai"     ${S.apiProvider==='openai'?'selected':''}>OpenAI</option>
+        <option value="anthropic"  ${S.apiProvider==='anthropic'?'selected':''}>Anthropic</option>
+        <option value="openrouter" ${S.apiProvider==='openrouter'?'selected':''}>OpenRouter</option>
+      </select>
+      <select id="api-model-sel" onchange="S.apiModel=this.value;saveSettings();updateModelPill();">
+        ${providerModels.map(m=>`<option value="${m}" ${m===S.apiModel?'selected':''}>${m}</option>`).join('')}
+        <option value="${S.apiModel}" ${providerModels.includes(S.apiModel)?'style="display:none"':'selected'}>${S.apiModel}</option>
+      </select>
+      ${S.apiKey ? `<button class="btn btn-g" style="padding:.3rem .75rem;font-size:.55rem;height:30px;" onclick="testApiKey()">Test ↗</button>` : ''}
+      ${statusBadge}
+    </div>` : '';
+
+  el.innerHTML = `
+    <div class="ai-mode-toggle">
+      <button class="ai-mt-btn ${localActive?'active':''}" onclick="switchAiMode('local')">🖥 Local (Ollama)</button>
+      <button class="ai-mt-btn ${apiActive?'active':''}"   onclick="switchAiMode('api')">☁ Cloud API</button>
+    </div>
+    ${localHtml}${apiHtml}`;
+}
+
+// ─── Auto-detect provider from API key format ─────────────────────────────────
+function detectProvider(key) {
+  const k = (key || '').trim();
+  if (k.startsWith('AIzaSy'))  return 'google';
+  if (k.startsWith('sk-ant-')) return 'anthropic';
+  if (k.startsWith('sk-or-'))  return 'openrouter';
+  if (k.startsWith('sk-'))     return 'openai';
+  return null;
+}
+
+function onApiKeyInput(val) {
+  S.apiKey = val;
+  S.apiKeyStatus = 'idle';
+  const detected = detectProvider(val);
+  if (detected && detected !== S.apiProvider) {
+    S.apiProvider = detected;
+    S.apiModel = DEFAULT_MODELS[detected]?.[0] || '';
+  }
+  saveSettings();
+  renderSettingsPanel();
+}
+
+function onProviderChange(val) {
+  S.apiProvider = val;
+  S.apiModel = DEFAULT_MODELS[val]?.[0] || '';
+  S.apiKeyStatus = 'idle';
+  saveSettings();
+  updateModelPill();
+  renderSettingsPanel();
+}
+
+function switchAiMode(mode) {
+  S.aiMode = mode;
+  saveSettings();
+  updateModelPill();
+  updateMdot();
+  renderSettingsPanel();
+  render(); // re-render current step to update warnings
+}
+
+function updateModelPill() {
+  const lbl = document.getElementById('model-label');
+  if (lbl) lbl.textContent = activeModelLabel();
+  // hide/show the original select (now only used in settings panel)
+  const sel = document.getElementById('model-sel');
+  if (sel) sel.style.display = 'none';
+}
+
+function updateMdot() {
+  const dot = document.getElementById('mdot');
+  if (!dot) return;
+  if (S.aiMode === 'api') {
+    dot.className = 'mdot' + (S.apiKeyStatus === 'ok' ? ' on' : S.apiKey ? ' warn' : '');
+  } else {
+    dot.className = 'mdot' + (S.ollamaOk ? ' on' : '');
+  }
+}
+
+function toggleKeyVis() {
+  const inp = document.getElementById('api-key-inp');
+  const btn = document.getElementById('key-eye-btn');
+  if (!inp) return;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+async function testApiKey() {
+  if (!S.apiKey || !S.apiModel) return;
+  S.apiKeyStatus = 'testing';
+  renderSettingsPanel();
+  const res = await pyCall('validate_api_key', S.apiProvider, S.apiKey, S.apiModel);
+  S.apiKeyStatus = res.ok ? 'ok' : 'err';
+  S.apiKeyErr    = res.ok ? '' : (res.error || 'Unknown error').substring(0, 120);
+  saveSettings();
+  updateMdot();
+  renderSettingsPanel();
+  render();
+}
+
+function openSetupGuide() {
+  if (isPW) {
+    try { window.pywebview.api.open_setup_guide?.(); } catch {}
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+async function init() {
+  loadSettings();
+  render();
+  renderSettingsPanel();
+  updateModelPill();
+
+  // Check internet
+  const inet = await pyCall('check_internet');
+  S.inetOk = inet;
+  updateInet();
+
+  // Check Ollama
+  const ok = await pyCall('check_ollama');
+  S.ollamaOk = ok;
+  updateMdot();
+
+  // Load local models
+  const mr = await pyCall('get_models');
+  if (mr.ok && mr.models.length) {
+    S.localModels = mr.models;
+    if (!S.model) S.model = mr.models[0];
+  } else {
+    S.localModels = [];
+    if (!S.model) S.model = '';
+  }
+  updateModelPill();
+  renderSettingsPanel();
+
+  render(); // re-render with state
+
+  // Poll Ollama if not up (only matters in local mode)
+  if (!ok) {
+    const p = setInterval(async () => {
+      const r = await pyCall('check_ollama');
+      if (r) {
+        S.ollamaOk = true;
+        updateMdot();
+        const mr2 = await pyCall('get_models');
+        if (mr2.ok && mr2.models.length) {
+          S.localModels = mr2.models;
+          if (!S.model) S.model = mr2.models[0];
+          updateModelPill();
+          renderSettingsPanel();
+        }
+        render(); clearInterval(p);
+      }
+    }, 5000);
+  }
+  // Poll internet periodically
+  setInterval(async () => {
+    S.inetOk = await pyCall('check_internet');
+    updateInet();
+  }, 15000);
+}
+
+function updateInet() {
+  const b = document.getElementById('inet-badge');
+  b.className = 'inet-badge ' + (S.inetOk ? 'on' : 'off');
+  b.textContent = S.inetOk ? '● Online' : '◌ Offline';
+}
+
+// ─── Steps ────────────────────────────────────────────────────────────────────
+function setStep(n) {
+  S.step = n;
+  document.querySelectorAll('.step').forEach((el,i) => {
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+}
+
+// ─── Render dispatcher ────────────────────────────────────────────────────────
+function render() {
+  const m = document.getElementById('app-main');
+  if (S.step === 0) m.innerHTML = renderStep0();
+  else if (S.step === 1) m.innerHTML = renderStep1();
+  else if (S.step === 2) m.innerHTML = renderStep2();
+  else if (S.step === 3) m.innerHTML = renderStep3();
+  else if (S.step === 4) {
+    if (S.output === 'notes' || (S.output === 'both' && S.noteSections.length > 0 && S.questions.length === 0))
+      m.innerHTML = renderNotes();
+    else if (S.output === 'questions' || S.output === 'both')
+      m.innerHTML = renderQuiz();
+  } else if (S.step === 5) m.innerHTML = renderResults();
+  else if (S.step === 99) m.innerHTML = renderLoading();
+}
+
+// ─── STEP 0 — Subject & Topics ────────────────────────────────────────────────
+let topicDraft = '';
+
+function renderStep0() {
+  const tags = S.topics.map((t,i)=>
+    `<div class="tag">${t}<button onclick="removeTopic(${i})">✕</button></div>`
+  ).join('');
+  const canGo = S.subject.trim() && S.topics.length > 0;
+  return `<div class="screen">
+    <div style="padding:2.5rem 0 2rem;text-align:center;">
+      <div class="big-title" style="color:var(--purple2);">What are you<br>studying today?</div>
+      <div class="sub" style="margin-top:.5rem;">Enter your subject and the topics you want to cover</div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="label">Subject Name</div>
+      <input type="text" id="subj-inp" placeholder="e.g. Computer Organization & Assembly Language, Data Structures, Physics..."
+        value="${S.subject}" oninput="S.subject=this.value" onkeydown="if(event.key==='Enter')document.getElementById('topic-inp').focus()">
+    </div>
+    <div class="card">
+      <div class="label">Topics to Cover</div>
+      <div class="tag-input-row">
+        <input type="text" id="topic-inp" placeholder="e.g. Pipelining, Cache Memory, MIPS Assembly..."
+          oninput="topicDraft=this.value"
+          onkeydown="if(event.key==='Enter'){addTopic();event.preventDefault()}">
+        <button class="btn-add" onclick="addTopic()">+ Add Topic</button>
+      </div>
+      ${S.topics.length ? `<div class="tag-wrap">${tags}</div>` : `<div style="margin-top:.7rem;font-size:.83rem;color:var(--dim);font-style:italic;">Add at least one topic to continue.</div>`}
+      ${S.topics.length === 0 && S.subject ? `
+        <div style="margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.35rem;">
+          <div class="label" style="width:100%;margin-bottom:.3rem;">Quick suggestions:</div>
+          ${suggestTopics(S.subject).map(t=>`<button class="btn-add" onclick="quickAdd('${t}')">${t}</button>`).join('')}
+        </div>` : ''}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" ${canGo?'':'disabled'} onclick="goStep1()">Choose Study Mode →</button>
+    </div>
+  </div>`;
+}
+
+function suggestTopics(subj) {
+  const s = subj.toLowerCase();
+  if (s.includes('assembly') || s.includes('coal') || s.includes('computer org'))
+    return ['Number Systems','Boolean Algebra','CPU Architecture','Pipelining','Memory Hierarchy','Assembly Language','Interrupts & I/O'];
+  if (s.includes('data struct'))
+    return ['Arrays & Linked Lists','Stacks & Queues','Trees','Graphs','Sorting','Hashing'];
+  if (s.includes('os') || s.includes('operating'))
+    return ['Process Management','Memory Management','File Systems','Scheduling','Deadlocks','Virtual Memory'];
+  if (s.includes('network'))
+    return ['OSI Model','TCP/IP','Routing','DNS','HTTP','Security'];
+  if (s.includes('database') || s.includes('dbms'))
+    return ['ER Model','Normalization','SQL','Transactions','Indexing','Concurrency'];
+  if (s.includes('physics'))
+    return ['Mechanics','Thermodynamics','Electromagnetism','Optics','Quantum'];
+  return ['Introduction','Core Concepts','Key Formulas','Applications','Common Mistakes'];
+}
+
+function addTopic() {
+  const inp = document.getElementById('topic-inp');
+  const val = (inp?.value || topicDraft).trim();
+  if (val && !S.topics.includes(val)) { S.topics.push(val); }
+  topicDraft = '';
+  render();
+}
+function quickAdd(t) { if (!S.topics.includes(t)) S.topics.push(t); render(); }
+function removeTopic(i) { S.topics.splice(i,1); render(); }
+function goStep1() { if (S.subject.trim() && S.topics.length) { setStep(1); render(); } }
+
+// ─── STEP 1 — Mode Selection ──────────────────────────────────────────────────
+function renderStep1() {
+  const c1 = S.mode==='ai', c2 = S.mode==='notes', c3 = S.mode==='both';
+  const inetWarn = !S.inetOk
+    ? `<div class="warn-box">⚠ No internet detected. AI Research won't be available. You can still use "My Notes".</div>` : '';
+  return `<div class="screen">
+    <div class="sec-title">Step 2 of 5 — Choose your source</div>
+    ${inetWarn}
+    <div style="margin-bottom:1.5rem;">
+      <div class="big-title" style="font-size:2rem;color:var(--text);">Where should SSS<br>get the content?</div>
+    </div>
+    <div class="grid3">
+      <button class="opt-card ${c1?'sel':''}" onclick="selectMode('ai')" ${!S.inetOk?'disabled style="opacity:.4;cursor:not-allowed"':''}>
+        <div class="oc-num">01</div>
+        <div class="oc-title">AI Research</div>
+        <div class="oc-sub">SSS searches Wikipedia and the web for your topics and builds content from that.</div>
+        <span class="oc-badge needs-inet">⚡ Needs Internet</span>
+      </button>
+      <button class="opt-card ${c2?'sel':''}" onclick="selectMode('notes')">
+        <div class="oc-num">02</div>
+        <div class="oc-title">My Notes</div>
+        <div class="oc-sub">Paste your own notes or upload a file. SSS uses only your material.</div>
+        <span class="oc-badge offline">✓ Works Offline</span>
+      </button>
+      <button class="opt-card ${c3?'sel':''}" onclick="selectMode('both')" ${!S.inetOk?'disabled style="opacity:.4;cursor:not-allowed"':''}>
+        <div class="oc-num">03</div>
+        <div class="oc-title">Both</div>
+        <div class="oc-sub">Combines your notes with online research for the richest content.</div>
+        <span class="oc-badge needs-inet">⚡ Needs Internet</span>
+      </button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="setStep(0);render()">← Back</button>
+      <button class="btn btn-p" ${S.mode?'':'disabled'} onclick="goStep2()">Next →</button>
+    </div>
+  </div>`;
+}
+function selectMode(m) { S.mode = m; render(); }
+function goStep2() { if (S.mode) { setStep(2); render(); } }
+
+// ─── STEP 2 — Notes upload (if mode includes notes) ──────────────────────────
+function renderStep2() {
+  if (S.mode === 'ai') { setStep(3); render(); return ''; }
+  return `<div class="screen">
+    <div class="sec-title">Step 3 of 5 — Your Notes</div>
+    <div style="margin-bottom:1.25rem;">
+      <div class="big-title" style="font-size:2rem;color:var(--text);">Provide your notes</div>
+      <div class="sub" style="margin-top:.4rem;">Paste text or upload a file (PDF, TXT)</div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="label">Paste Notes Here</div>
+      <textarea id="notes-ta" placeholder="Paste your lecture notes, textbook excerpts, or any study material here..."
+        oninput="S.userNotes=this.value">${S.userNotes}</textarea>
+    </div>
+    <div class="label" style="margin-bottom:.5rem;">Or Upload a File</div>
+    <div class="drop-zone" id="dz" onclick="document.getElementById('fi').click()"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="this.classList.remove('drag');handleDrop2(event)">
+      <div style="font-size:1.8rem;opacity:.5;margin-bottom:.4rem;">📂</div>
+      <div class="drop-txt">Drop a .txt or .pdf file, or click to browse</div>
+    </div>
+    <input type="file" id="fi" accept=".txt,.pdf" onchange="handleFileUpload(this.files[0])">
+    ${S.fileName ? `<div class="file-chip"><span class="fc-name">📎 ${S.fileName}</span><button class="fc-rm" onclick="clearFile()">✕</button></div>` : ''}
+    ${S.mode==='both'?`<div class="info-box" style="margin-top:1rem;">ℹ Online research will also be run for your topics and merged with your notes.</div>`:''}
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="setStep(1);render()">← Back</button>
+      <button class="btn btn-p" ${S.userNotes.trim()||S.fileName?'':'disabled'} onclick="setStep(3);render()">Next →</button>
+    </div>
+  </div>`;
+}
+
+function handleDrop2(e) {
+  e.preventDefault();
+  if (e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
+}
+
+async function handleFileUpload(file) {
+  if (!file) return;
+  S.fileName = file.name;
+  // read as base64 then decode
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const b64 = reader.result.split(',')[1];
+    if (isPW) {
+      const res = await pyCall('decode_text_file', b64);
+      if (res.ok) S.userNotes = res.text;
+    } else {
+      // browser fallback
+      try { S.userNotes = atob(b64); } catch { S.userNotes = '(binary file — content extracted)'; }
+    }
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+function clearFile() { S.fileName = ''; S.userNotes = ''; render(); }
+
+// ─── STEP 3 — Output Selection ────────────────────────────────────────────────
+function renderStep3() {
+  const c1 = S.output==='notes', c2 = S.output==='questions', c3 = S.output==='both';
+  const ready = aiIsReady();
+
+  let aiWarning = '';
+  if (S.aiMode === 'local' && !S.ollamaOk) {
+    aiWarning = `<div class="err-box">⚠ Ollama AI not detected. Make sure it's running — or switch to Cloud API in ⚙ settings.</div>`;
+  } else if (S.aiMode === 'local' && !S.model) {
+    aiWarning = `<div class="err-box">⚠ No local model selected. Pull one with <code>ollama pull mistral</code> or switch to Cloud API.</div>`;
+  } else if (S.aiMode === 'api' && !S.apiKey) {
+    aiWarning = `<div class="warn-box">⚡ No API key set. Click ⚙ above to enter your API key, or switch to Local (Ollama).</div>`;
+  } else if (S.aiMode === 'api' && S.apiKeyStatus === 'err') {
+    aiWarning = `<div class="err-box">✗ API key error: ${S.apiKeyErr||'Connection failed'}. Click ⚙ to update.</div>`;
+  }
+
+  const aiInfo = ready
+    ? `<div class="info-box" style="margin-bottom:1rem;">
+        ${S.aiMode==='api'
+          ? `☁ Using <strong>${{openai:'OpenAI',anthropic:'Anthropic',openrouter:'OpenRouter',google:'Google Gemini'}[S.apiProvider]||S.apiProvider}</strong> · <code>${S.apiModel}</code>`
+          : `🖥 Using local model <code>${S.model}</code>`
+        }
+       </div>`
+    : '';
+
+  return `<div class="screen">
+    <div class="sec-title">Step 4 of 5 — What do you want?</div>
+    <div style="margin-bottom:1.5rem;">
+      <div class="big-title" style="font-size:2rem;color:var(--text);">How do you want<br>to study?</div>
+    </div>
+    ${aiWarning}
+    ${aiInfo}
+    <div class="grid3">
+      <button class="opt-card ${c1?'sel':''}" onclick="selectOutput('notes')">
+        <div class="oc-num" style="color:var(--teal)">📖</div>
+        <div class="oc-title">Study Notes</div>
+        <div class="oc-sub">Beautiful formatted notes with headings, key points, memory tricks & exam tips.</div>
+        <span class="oc-badge offline">Great for revision</span>
+      </button>
+      <button class="opt-card ${c2?'sel':''}" onclick="selectOutput('questions')">
+        <div class="oc-num" style="color:var(--pink)">✏️</div>
+        <div class="oc-title">Practice Questions</div>
+        <div class="oc-sub">MCQs and short answers generated from your topics, with AI grading.</div>
+        <span class="oc-badge offline">AI graded</span>
+      </button>
+      <button class="opt-card ${c3?'sel':''}" onclick="selectOutput('both')">
+        <div class="oc-num" style="color:var(--amber)">🎯</div>
+        <div class="oc-title">Notes + Questions</div>
+        <div class="oc-sub">Get study notes first, then test yourself with practice questions.</div>
+        <span class="oc-badge offline">Best results</span>
+      </button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="goBackFromStep3()">← Back</button>
+      <button class="btn btn-p" ${S.output&&ready?'':'disabled'} onclick="startGeneration()">Generate Now ⚡</button>
+    </div>
+  </div>`;
+}
+function selectOutput(o) { S.output = o; render(); }
+function goBackFromStep3() {
+  if (S.mode === 'ai') { setStep(1); } else { setStep(2); }
+  render();
+}
+
+// ─── Generation ───────────────────────────────────────────────────────────────
+async function startGeneration() {
+  S.err = '';
+  S.step = 99;  // loading
+  S.loadSteps = [];
+  S.currentLoadStep = -1;
+  render();
+
+  try {
+    let researchText = '';
+
+    // 1) Online research if needed
+    if (S.mode === 'ai' || S.mode === 'both') {
+      setLoadStep('Searching the web for your topics...');
+      const rr = await pyCall('research_topics', JSON.stringify(S.topics));
+      if (rr.ok && rr.results) {
+        researchText = rr.results.map(r =>
+          `=== ${r.title || r.topic} ===\n${r.summary}\nSource: ${r.url}`
+        ).join('\n\n');
+      }
+    }
+
+    // 2) Build context
+    let ctx = '';
+    if (S.mode === 'notes' || S.mode === 'both') ctx += `USER'S NOTES:\n${S.userNotes}\n\n`;
+    if (researchText) ctx += `ONLINE RESEARCH:\n${researchText}\n\n`;
+
+    // 3) Generate notes if needed
+    if (S.output === 'notes' || S.output === 'both') {
+      setLoadStep(`Generating study notes with ${activeModelLabel()}...`);
+      const np = buildNotesPrompt(ctx);
+      const nr = await callAI(np, 'You are an expert study notes creator. Return ONLY valid JSON. No markdown fences.');
+      if (!nr.ok) throw new Error(nr.error);
+      const parsed = safeParseJSON(nr.text);
+      S.noteSections = parsed?.sections || [];
+    }
+
+    // 4) Generate questions if needed
+    if (S.output === 'questions' || S.output === 'both') {
+      setLoadStep(`Generating practice questions with ${activeModelLabel()}...`);
+      const qp = buildQuestionsPrompt(ctx);
+      const qr = await callAI(qp, 'You are an expert exam question generator. Return ONLY valid JSON. No markdown fences.');
+      if (!qr.ok) throw new Error(qr.error);
+      const parsed = safeParseJSON(qr.text);
+      S.questions = parsed?.questions || [];
+      S.answers = {};
+      S.feedback = {};
+      S.current = 0;
+    }
+
+    setLoadStep('Done! Opening your content...');
+    await sleep(500);
+
+    setStep(4);
+    render();
+
+  } catch(e) {
+    S.err = e.message;
+    setStep(3);
+    render();
+  }
+}
+
+function buildNotesPrompt(ctx) {
+  return `Create detailed, memorable study notes for the subject "${S.subject}".
+Topics: ${S.topics.join(', ')}
+
+${ctx ? `Source material:\n${ctx.substring(0, 5000)}` : 'Use your knowledge of this subject.'}
+
+Generate notes that are easy to remember and understand. Return ONLY valid JSON (no markdown, no backticks):
+{
+  "sections": [
+    {
+      "icon": "🔢",
+      "title": "Topic Name",
+      "color": "#7c6fff",
+      "points": [
+        "Key point with <strong>bold important term</strong> and explanation",
+        "Another key point"
+      ],
+      "memory_trick": "Mnemonic or analogy to remember this topic (e.g. acronym, story, visual)",
+      "exam_tip": "Common mistake or exam trap to watch out for",
+      "quick_tip": "One-liner fast tip to retain this concept"
+    }
+  ]
+}
+
+Rules:
+- 1 section per topic (${S.topics.length} sections total)
+- 4-6 bullet points per section
+- memory_trick must be creative and genuinely helpful (acronym, story, rhyme, analogy)
+- exam_tip is a real pitfall students fall into
+- Use relevant emojis for icons
+- Use these colors in rotation: #7c6fff, #2dd4bf, #f472b6, #fbbf24, #34d399, #60a5fa`;
+}
+
+function buildQuestionsPrompt(ctx) {
+  return `Create a practice exam for "${S.subject}".
+Topics: ${S.topics.join(', ')}
+
+${ctx ? `Source material:\n${ctx.substring(0, 4000)}` : 'Use your knowledge of this subject.'}
+
+Generate 5 MCQ and 3 short-answer questions. Return ONLY valid JSON:
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "mcq",
+      "question": "...",
+      "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+      "correct": "A",
+      "explanation": "Why this is correct and others wrong",
+      "tip": "Short memory tip"
+    },
+    {
+      "id": 6,
+      "type": "short",
+      "question": "...",
+      "model_answer": "2-3 sentence ideal answer",
+      "keywords": ["key1","key2"],
+      "tip": "Short memory tip"
+    }
+  ]
+}`;
+}
+
+// ─── Loading UI ───────────────────────────────────────────────────────────────
+function setLoadStep(msg) {
+  S.loadSteps.push(msg);
+  S.currentLoadStep = S.loadSteps.length - 1;
+  const m = document.getElementById('app-main');
+  if (m) m.innerHTML = renderLoading();
+}
+
+function renderLoading() {
+  const steps = S.loadSteps.map((s,i) => {
+    let cls = 'load-step';
+    if (i < S.currentLoadStep) cls += ' done-s';
+    else if (i === S.currentLoadStep) cls += ' doing';
+    const pfx = i < S.currentLoadStep ? '✓ ' : i === S.currentLoadStep ? '▸ ' : '○ ';
+    return `<div class="${cls}">${pfx}${s}</div>`;
+  }).join('');
+  return `<div class="screen load-screen">
+    <div class="orbit"><div class="orbit-ring"></div><div class="orbit-ring2"></div><div class="orbit-dot"></div></div>
+    <div class="load-stage">${S.loadSteps[S.currentLoadStep] || 'Starting...'}</div>
+    <div class="load-detail">Running on your PC — no data leaves your machine</div>
+    <div class="load-model" style="font-family:monospace;font-size:.58rem;color:var(--dim);margin-top:.5rem;">Model: ${activeModelLabel()}</div>
+    ${S.loadSteps.length ? `<div class="load-steps">${steps}</div>` : ''}
+  </div>`;
+}
+
+// ─── NOTES DISPLAY ────────────────────────────────────────────────────────────
+function renderNotes() {
+  const sections = S.noteSections.map((sec, i) => {
+    const pts = (sec.points || []).map(p =>
+      `<div class="note-pt"><div class="pt-bullet" style="background:${sec.color||'var(--purple)'}"></div><div class="pt-text">${p}</div></div>`
+    ).join('');
+    return `
+    <div class="note-section" id="ns-${i}">
+      <div class="note-head" onclick="toggleSection(${i})">
+        <div class="nh-icon" style="background:${(sec.color||'#7c6fff')}22">${sec.icon||'📌'}</div>
+        <div class="nh-title">${sec.title}</div>
+        <div class="nh-chevron open" id="chv-${i}">▶</div>
+      </div>
+      <div class="note-body open" id="nb-${i}">
+        <div class="note-points">${pts}</div>
+        ${sec.memory_trick ? `
+        <div class="memory-box">
+          <div class="mb-label">🧠 Memory Trick</div>
+          <div class="mb-text">${sec.memory_trick}</div>
+        </div>` : ''}
+        ${sec.quick_tip ? `
+        <div class="tip-strip">
+          <div class="ts-label">💡 Quick Tip</div>
+          <div class="ts-text">${sec.quick_tip}</div>
+        </div>` : ''}
+        ${sec.exam_tip ? `
+        <div class="exam-trap">
+          <div class="et-label">⚠ Exam Trap</div>
+          <div class="et-text">${sec.exam_tip}</div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const hasQ = S.output === 'both' && S.questions.length > 0;
+  return `<div class="screen">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+      <div>
+        <div class="sec-title">Study Notes — ${S.subject}</div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--text);">${S.topics.length} topics covered</div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        <button class="btn btn-g" onclick="newSession()">New Session</button>
+        ${hasQ ? `<button class="btn btn-t" onclick="setStep(4);S.output='questions';render()">Practice Questions →</button>` : ''}
+        ${S.output==='notes' ? `<button class="btn btn-p" onclick="generateQuestionsNow()">Generate Questions ⚡</button>` : ''}
+      </div>
+    </div>
+    <div class="notes-wrap">${sections}</div>
+    <div class="btn-row" style="margin-top:2rem;">
+      <button class="btn btn-g" onclick="newSession()">Start Over</button>
+      ${hasQ ? `<button class="btn btn-p" onclick="setStep(4);S.output='questions';render()">Take Practice Exam →</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function toggleSection(i) {
+  const body = document.getElementById('nb-'+i);
+  const chv  = document.getElementById('chv-'+i);
+  if (body.classList.contains('open')) {
+    body.classList.remove('open'); chv.classList.remove('open');
+  } else {
+    body.classList.add('open'); chv.classList.add('open');
+  }
+}
+
+async function generateQuestionsNow() {
+  S.output = 'both';
+  S.step = 99;
+  S.loadSteps = [];
+  S.currentLoadStep = -1;
+  render();
+  try {
+    setLoadStep(`Generating questions with ${activeModelLabel()}...`);
+    let ctx = S.userNotes ? `USER NOTES:\n${S.userNotes}\n` : '';
+    const qp = buildQuestionsPrompt(ctx);
+    const qr = await callAI(qp, 'You are an expert exam question generator. Return ONLY valid JSON.');
+    if (!qr.ok) throw new Error(qr.error);
+    const parsed = safeParseJSON(qr.text);
+    S.questions = parsed?.questions || [];
+    S.answers = {}; S.feedback = {}; S.current = 0;
+    setStep(4);
+    render();
+  } catch(e) {
+    alert('Error generating questions: ' + e.message);
+    setStep(4); S.output = 'notes'; render();
+  }
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function renderQuiz() {
+  const q = S.questions[S.current];
+  if (!q) return '<div class="screen"><p style="padding:3rem;text-align:center;color:var(--muted)">No questions found. Try regenerating.</p></div>';
+  const total = S.questions.length;
+  const pct = ((S.current+1)/total*100).toFixed(0);
+  const fb = S.feedback[q.id];
+  const ans = S.answers[q.id] || '';
+  const isLast = S.current === total - 1;
+
+  let body = '';
+  if (q.type === 'mcq') {
+    body = `<div class="opts">${(q.options||[]).map((opt,i) => {
+      const lt = String.fromCharCode(65+i);
+      let cls = '';
+      if (fb && !fb.checking) {
+        if (lt === (q.correct||'').toUpperCase()) cls = 'correct';
+        else if ((ans.charAt(0)||'').toUpperCase() === lt) cls = 'wrong';
+      } else if ((ans.charAt(0)||'').toUpperCase() === lt) cls = 'sel';
+      const txt = opt.replace(/^[A-D]\.\s*/,'');
+      return `<button class="opt ${cls}" ${(fb&&!fb.checking)?'disabled':''} onclick="selOpt('${lt}','${q.id}')">
+        <span class="opt-k">${lt}</span><span class="opt-t">${txt}</span>
+      </button>`;
+    }).join('')}</div>`;
+  } else {
+    body = `<textarea class="short-ans" placeholder="Write your answer here..." ${(fb&&!fb.checking)?'disabled':''}
+      oninput="S.answers['${q.id}']=this.value">${ans}</textarea>`;
+  }
+
+  let fbHtml = '';
+  if (fb?.checking) {
+    fbHtml = `<div class="checking">▪ Evaluating your answer with AI...</div>`;
+  } else if (fb) {
+    fbHtml = `<div class="fb ${fb.status}">
+      <div class="fb-lbl">
+        <span>${fb.status==='correct'?'✓ Correct':fb.status==='partial'?'◑ Partial Credit':'✗ Incorrect'}</span>
+        ${fb.score!=null?`<span>${fb.score}%</span>`:''}
+      </div>
+      <div class="fb-text">${fb.explanation||fb.feedback||''}</div>
+      ${fb.tip?`<div class="fb-tip"><div class="fb-tip-lbl">Memory Tip</div><div class="fb-tip-t">${fb.tip}</div></div>`:''}
+    </div>`;
+  }
+
+  const hasNotes = S.output === 'both' && S.noteSections.length > 0;
+  return `<div class="screen">
+    <div class="quiz-hdr">
+      ${hasNotes?`<button class="btn btn-g" style="padding:.5rem .8rem;font-size:.55rem;" onclick="setStep(4);S.output='notes';render()">📖 Notes</button>`:''}
+      <span class="q-count">${S.current+1}/${total}</span>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <span class="q-badge">${q.type==='mcq'?'MCQ':'Short Answer'}</span>
+    </div>
+    <div class="qcard">
+      <div class="q-num-lbl">Question ${S.current+1} — ${S.subject}</div>
+      <div class="q-text">${q.question}</div>
+      ${body}
+      ${fbHtml}
+    </div>
+    <div class="btn-row">
+      ${S.current>0?`<button class="btn btn-g" onclick="S.current--;render()">← Prev</button>`:''}
+      ${!fb&&ans.trim()?`<button class="btn btn-p" onclick="checkAns()">Check Answer</button>`:''}
+      ${fb&&!fb.checking&&!isLast?`<button class="btn btn-p" onclick="S.current++;render()">Next →</button>`:''}
+      ${fb&&!fb.checking&&isLast?`<button class="btn btn-p" onclick="finishQuiz()">See Results 📊</button>`:''}
+      ${!fb&&!ans.trim()&&!isLast?`<button class="btn btn-g" onclick="S.current++;render()">Skip →</button>`:''}
+    </div>
+  </div>`;
+}
+
+function selOpt(letter, qid) { S.answers[qid] = letter; render(); }
+
+async function checkAns() {
+  const q = S.questions[S.current];
+  const ans = S.answers[q.id];
+  if (!ans?.trim()) return;
+  S.feedback[q.id] = { checking: true };
+  render();
+
+  if (q.type === 'mcq') {
+    const correct = ans.charAt(0).toUpperCase() === (q.correct||'').toUpperCase();
+    S.feedback[q.id] = { status: correct?'correct':'wrong', score: correct?100:0, explanation: q.explanation, tip: q.tip };
+    render(); return;
+  }
+
+  const prompt = `Evaluate this student answer for a ${S.subject} exam question.
+Question: ${q.question}
+Model Answer: ${q.model_answer}
+Keywords expected: ${(q.keywords||[]).join(', ')}
+Student Answer: ${ans}
+
+Score 0-100. Return ONLY JSON: {"score":75,"status":"partial","feedback":"evaluation","tip":"${q.tip||''}"}`;
+
+  const res = await callAI(prompt, 'You are a strict but fair exam evaluator. Return only JSON.');
+  if (res.ok) {
+    try { S.feedback[q.id] = safeParseJSON(res.text); }
+    catch { S.feedback[q.id] = {status:'partial',score:50,feedback:res.text.substring(0,200),tip:q.tip}; }
+  } else {
+    S.feedback[q.id] = {status:'partial',score:50,feedback:'Could not evaluate.',tip:q.tip};
+  }
+  render();
+}
+
+function finishQuiz() {
+  let c=0,p=0,w=0,total=0;
+  S.questions.forEach(q => {
+    const fb = S.feedback[q.id];
+    total += (fb?.score||0);
+    if (fb?.status==='correct') c++;
+    else if (fb?.status==='partial') p++;
+    else w++;
+  });
+  S.results = { pct: Math.round(total/S.questions.length), correct:c, partial:p, wrong:w, total:S.questions.length };
+  setStep(5); render();
+}
+
+// ─── RESULTS ──────────────────────────────────────────────────────────────────
+function renderResults() {
+  const { pct, correct, partial, wrong, total } = S.results;
+  const { g, c, msg } = getGrade(pct);
+  const circ = 2*Math.PI*50;
+  const offset = circ - (pct/100)*circ;
+  const rev = S.questions.map((q,i) => {
+    const fb = S.feedback[q.id];
+    const s = fb?.status||'wrong';
+    return `<div class="rev-item">
+      <div class="rev-ico ${s==='correct'?'c':s==='partial'?'p':'w'}">${s==='correct'?'✓':s==='partial'?'◑':'✗'}</div>
+      <div style="flex:1"><div class="rev-q">Q${i+1}: ${q.question}</div>${fb?.tip?`<div class="rev-tip">💡 ${fb.tip}</div>`:''}</div>
+      <div class="rev-sc">${fb?.score??0}%</div>
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="res-hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="55" cy="55" r="50" fill="none" stroke="var(--border)" stroke-width="8"/>
+          <circle cx="55" cy="55" r="50" fill="none" stroke="${c}" stroke-width="8"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-inner"><span class="ring-pct">${pct}%</span><span class="ring-lbl">Score</span></div>
+      </div>
+      <div class="grade" style="color:${c}">${g}</div>
+      <div class="grade-msg">${msg}</div>
+    </div>
+    <div class="stats">
+      <div class="sc2"><div class="snum" style="color:var(--green)">${correct}</div><div class="slbl">Correct</div></div>
+      <div class="sc2"><div class="snum" style="color:var(--purple2)">${partial}</div><div class="slbl">Partial</div></div>
+      <div class="sc2"><div class="snum" style="color:var(--red)">${wrong}</div><div class="slbl">Incorrect</div></div>
+    </div>
+    <div class="sec-title">Question Review</div>
+    <div class="rev-list">${rev}</div>
+    <div class="btn-row" style="margin-top:1.75rem">
+      <button class="btn btn-g" onclick="retake()">Retake Quiz</button>
+      ${S.noteSections.length?`<button class="btn btn-t" onclick="setStep(4);S.output='notes';render()">Review Notes</button>`:''}
+      <button class="btn btn-p" onclick="newSession()">New Session</button>
+    </div>
+  </div>`;
+}
+
+function getGrade(p) {
+  if (p>=90) return {g:'DISTINCTION',c:'#fbbf24',msg:'Outstanding!'};
+  if (p>=75) return {g:'MERIT',c:'#34d399',msg:'Solid understanding.'};
+  if (p>=60) return {g:'PASS',c:'#60a5fa',msg:'Good, review weak areas.'};
+  if (p>=40) return {g:'BORDERLINE',c:'#f97316',msg:'More study needed.'};
+  return {g:'FAIL',c:'#f87171',msg:'Significant revision required.'};
+}
+
+function retake() { S.answers={}; S.feedback={}; S.current=0; setStep(4); S.output='questions'; render(); }
+function newSession() {
+  Object.assign(S,{step:0,subject:'',topics:[],mode:'',output:'',userNotes:'',fileName:'',
+    questions:[],noteSections:[],current:0,answers:{},feedback:{},results:null,err:''});
+  // preserve AI settings: aiMode, apiProvider, apiKey, apiModel, apiKeyStatus
+  setStep(0); render();
+}
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+function safeParseJSON(raw) {
+  try { return JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch { return null; }
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+if (isPW) window.addEventListener('pywebviewready', init);
+else window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
